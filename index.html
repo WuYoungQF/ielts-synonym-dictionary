@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f6f2"><title>雅思同义替换词典</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f2;color:#2e2e2e;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 16px;min-height:100vh}.app{max-width:900px;margin:auto}h1{font-size:clamp(1.45rem,4vw,2rem);font-weight:600;color:#1f2e3a;border-bottom:2px solid #c0b7a8;padding-bottom:14px;margin:0 0 24px}.sub{font-size:.85rem;color:#817565;font-weight:400}.search{display:flex;gap:10px;margin-bottom:18px}.search input{min-width:0;flex:1;padding:15px 20px;border:1px solid #d8cfc0;border-radius:32px;font-size:1.05rem;outline:none;background:white}.search input:focus{border-color:#9b8b78;box-shadow:0 0 0 3px #9b8b7822}button{border:0;border-radius:28px;padding:11px 20px;cursor:pointer;font-size:.95rem}.primary{background:#3d5a6b;color:white}.muted{background:#b0a89c;color:white}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.tools button{background:white;border:1px solid #d8cfc0;color:#3d3d3d}.tools button.primary{background:#3d5a6b;color:white;border-color:#3d5a6b}.stats{margin-left:auto;color:#7a6e5e;font-size:.85rem}.list{background:white;border:1px solid #e8e1d7;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #00000008}.entry{display:flex;gap:12px 24px;padding:17px 22px;border-bottom:1px solid #efeae2;align-items:baseline}.entry:last-child{border:0}.cn{font-weight:650;color:#1f2e3a;min-width:130px;font-size:1.08rem}.en{color:#3f4f5c;line-height:1.65;overflow-wrap:anywhere}.empty{padding:40px 20px;text-align:center;color:#9b9082}.note{text-align:center;color:#a39a8d;font-size:.8rem;margin:20px 0}.modal{display:none;position:fixed;inset:0;background:#0005;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.panel{background:white;border-radius:22px;padding:24px;width:min(560px,100%)}.panel h2{margin:0 0 18px;color:#1f2e3a;font-size:1.35rem}.panel label{display:block;margin:12px 0 6px;color:#5b4f42;font-size:.9rem}.panel input,.panel textarea{width:100%;padding:12px;border:1px solid #d8cfc0;border-radius:12px;font:inherit}.panel textarea{min-height:100px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hint{font-size:.82rem;color:#8b8175;line-height:1.6;margin-top:12px}@media(max-width:600px){body{padding:18px 10px}.search{flex-direction:column}.search button{width:100%}.entry{flex-direction:column;gap:4px;padding:14px 16px}.cn{min-width:0}.stats{margin-left:0;width:100%}}
+</style></head><body><main class="app"><h1>📖 雅思同义替换词典 <span class="sub">公开检索版</span></h1>
+<div class="search"><input id="q" placeholder="输入中文或英文，检索相关词条…" autocomplete="off"><button class="primary" id="search">检索</button><button class="muted" id="clear">清空</button></div>
+<div class="tools"><button class="primary" id="add">＋ 新增词条</button><button id="export">导出我的新增</button><button id="import">导入新增备份</button><button id="reset">清除我的新增</button><span class="stats" id="stats"></span></div>
+<div class="list" id="list"></div><p class="note">原始词条只读 · 新增内容仅保存在当前浏览器 · 可离线使用</p></main>
+<div class="modal" id="modal"><section class="panel"><h2>新增个人词条</h2><label for="cn">中文释义</label><input id="cn" placeholder="例如：迁徙"><label for="en">英文替换词（用 / 分隔）</label><textarea id="en" placeholder="例如：migrate / migration / migratory"></textarea><p class="hint">新增词条只会保存在你当前使用的浏览器中，不会自动同步给其他访客；原始词条无法被修改或删除。</p><div class="actions"><button id="cancel">取消</button><button class="primary" id="save">保存</button></div></section></div>
+<script>
+const DEFAULT_ENTRIES = [
+{cn:"迁徙",en:"migrate / migration / migratory"},
+{cn:"不",en:"lack / no / not / never"},
+{cn:"浓厚",en:"dense / tight / thick / heavy"},
+{cn:"表明",en:"indicate / demonstrate / disclose / display / exhibit / express / hint / imply / manifest / present / reveal / show / signify / suggest / point out"},
+{cn:"全球",en:"global / worldwide / international"},
+{cn:"开启，发起",en:"initiative / initiate / launch / pioneer / introduce"},
+{cn:"团队协作",en:"teamwork / team effort / working party"},
+{cn:"机器，机械",en:"machine / machinery / mechanical / industrial"},
+{cn:"不同的",en:"different / distinct / varied / reverse"},
+{cn:"不能",en:"cannot / incapable / unable"},
+{cn:"看到",en:"witness / view / see / observe"},
+{cn:"竞争",en:"competitive / rival / competition"},
+{cn:"成功",en:"achievement / success / attainment"},
+{cn:"依赖",en:"reliant / rely on / depend on"},
+{cn:"作为结果",en:"a result of / as a result / a product of"},
+{cn:"接受",en:"receive / receptive / embrace / accept / agree"},
+{cn:"新奇，新奇的事物",en:"novelty / newness / originality"},
+{cn:"主要，重要",en:"important / main / major"},
+{cn:"优越的，杰出的",en:"excellent / outstanding / exceptional / impressive / brilliant"},
+{cn:"勉强的",en:"unwilling / reluctant / drag your feet / be loath to do something"},
+{cn:"忽略，无视",en:"ignore / neglect / overlook / pay no attention / omit / take no notice of / without attention"},
+{cn:"毁坏",en:"destruction / destroy / damage"},
+{cn:"错误的观点",en:"misconception / inaccurate view / mistaken view"},
+{cn:"容易达到的",en:"accessible / approachable / easy to reach"},
+{cn:"检查，调查",en:"investigate / inquiry / enquiry / survey / inspect / detect / probe / dig into / look into"},
+{cn:"表地点",en:"where / place / spot / geographical location"},
+{cn:"原因",en:"reason / cause / factor / because of / due to / thanks to / as a result of / as a consequence of / result from"},
+{cn:"保护",en:"protect / guard / safeguard / shield / preserve / conservation"},
+{cn:"媒体",en:"newspaper / medium / press"},
+{cn:"变暖",en:"get warmer / global warming"},
+{cn:"有助于",en:"prompt / amount to / contribute to"},
+{cn:"课程",en:"curriculum / syllabus / course / subject"},
+{cn:"不发达的",en:"underdeveloped / degenerated / rudimentary"},
+{cn:"交配",en:"mating / courtship / copulate"},
+{cn:"跟踪，跟随",en:"follow / stalk / tail / track"},
+{cn:"极好的",en:"best / ideal / finest / greatest / optimum / top / unsurpassed"},
+{cn:"感到惊讶的",en:"surprised / amazed / astounded / astonished / startled"},
+{cn:"主动的，自发的，主动权",en:"independently / initiative / by yourself"},
+{cn:"教学",en:"educate / train / coach / teach / instruct"},
+{cn:"多种语言",en:"multilingual / bilingual / more than one language"},
+{cn:"年轻人",en:"teenager / youth / adolescent / young people"},
+{cn:"群体，团体，社区",en:"organization / group / community"},
+{cn:"失败",en:"fruitless / unsuccessful / failure / fail"},
+{cn:"不可避免的",en:"inevitable / unavoidable / unescapable"},
+{cn:"与……不同",en:"distinct / unusual / differ from"},
+{cn:"工资，收入",en:"income / fee / wage / earnings / salary / pay"},
+{cn:"长期的",en:"lifelong / long-term / chronic / long-running / lasting"},
+{cn:"疾病",en:"illness / virus / disease / infection / ailment / health problem"},
+{cn:"理解，见解",en:"comprehension / interpretation / insight / understanding"},
+{cn:"障碍，危险",en:"hazard / risk / danger"},
+{cn:"陪伴，伴随",en:"accompany / alongside / along with"},
+{cn:"精神上的",en:"psychogenic / moral / mental"},
+{cn:"种类",en:"kind / type / sort / category / variety / class"},
+{cn:"排练，演习",en:"rehearsal / training / practice / exercise / run-through"},
+{cn:"雇佣",en:"engage / employ / recruit / take on / sign up"},
+{cn:"联合",en:"ally / combine / associate"},
+{cn:"情感",en:"emotion / feeling / sense / sensation"},
+{cn:"可见",en:"observation / visible"},
+{cn:"鼓励",en:"encourage / persuade / incite / embrace"},
+{cn:"贫穷",en:"poverty / shortage / impoverished / lack"},
+{cn:"犯罪",en:"violation / crime / offence / misconduct"},
+{cn:"存储",en:"storage / keep / store / preserve"},
+{cn:"有志向的，雄心",en:"power-hungry / ambitious / desirous"},
+{cn:"努力",en:"endeavour / effort / attempt"},
+{cn:"制造",en:"manufacture / produce / secrete"},
+{cn:"嫉妒",en:"jealousy / green-eyed / envy"},
+{cn:"数据，结果",en:"statistics / finding / result / data"},
+{cn:"优势，好处",en:"benefit / profit / gain"},
+{cn:"培养",en:"cultivate / educate / develop"},
+{cn:"到达",en:"reach / get / arrive at"},
+{cn:"指示，迹象",en:"indication / sign / token"},
+{cn:"和……混在一起",en:"mix / mix with / put together"},
+{cn:"愤怒的",en:"angry / raging / outraged"},
+{cn:"完全的",en:"completely / entirely / totally"},
+{cn:"模糊的",en:"vague / blurry / obscure"},
+{cn:"批评",en:"condemn / criticize / blast"},
+{cn:"产出",en:"create / produce / generate / make"},
+{cn:"相提并论",en:"compared to / match with / equate to"},
+{cn:"难以忍受",en:"unbearable / vulnerable / suffer badly"},
+{cn:"特征，性格",en:"trait / characteristic / personality"},
+{cn:"治疗",en:"cure / treat / heal"},
+{cn:"类别，分类",en:"type / sort / classification / category"},
+{cn:"困难，问题",en:"difficult / problem / trouble"},
+{cn:"喜欢",en:"like / relish / enjoy"},
+{cn:"不仅仅，不止",en:"beyond / not solely / not only / not just / not simply"},
+{cn:"机构，组织",en:"company / institute / organization / agency"},
+{cn:"目标，旨在……，目的是",en:"objective / goal / attempt to / aim to"},
+{cn:"递交",en:"send / submit / hand in"},
+{cn:"在此区域",en:"local / native / in the area"},
+{cn:"根据……",en:"depend on / on the basis of / rely on / according to / based on"},
+{cn:"对……的影响",en:"impact on / influence on / effect on"},
+{cn:"定期地，常期的",en:"regularly / on a regular basis / in a regular way"},
+{cn:"信息，内容",en:"detail / content / information"},
+{cn:"投资",en:"invest / subscription / financial input"},
+{cn:"补贴",en:"subsidy"}
+];;
+const KEY='ielts_synonym_custom_v1';let custom=[];let filter='';const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(x))custom=x.filter(v=>v&&typeof v.cn==='string'&&typeof v.en==='string')}catch(e){custom=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(custom))}
+function all(){return [...DEFAULT_ENTRIES,...custom]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const q=filter.trim().toLowerCase();const rows=all().filter(x=>!q||x.cn.toLowerCase().includes(q)||x.en.toLowerCase().includes(q));$('stats').textContent=`${rows.length} 条匹配 · 原始 ${DEFAULT_ENTRIES.length} 条 · 我的新增 ${custom.length} 条`;$('list').innerHTML=rows.length?rows.map(x=>`<div class="entry"><span class="cn">${esc(x.cn)}</span><span class="en">${esc(x.en)}</span></div>`).join(''):'<div class="empty">没有找到相关词条</div>'}
+function search(){filter=$('q').value;render()}$('search').onclick=search;$('q').addEventListener('input',search);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('clear').onclick=()=>{$('q').value='';filter='';render();$('q').focus()};
+$('add').onclick=()=>{$('cn').value='';$('en').value='';$('modal').classList.add('show');$('cn').focus()};$('cancel').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+$('save').onclick=()=>{const cn=$('cn').value.trim(),en=$('en').value.trim();if(!cn||!en){alert('中文和英文都不能为空');return}if(all().some(x=>x.cn===cn)){alert('该中文词条已存在。为保护原始词条，不能覆盖；请换一个中文释义。');return}custom.push({cn,en});save();$('modal').classList.remove('show');search()};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(custom,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='雅思词典_我的新增.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onclick=()=>{const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=()=>{const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data)||data.some(x=>!x||typeof x.cn!=='string'||typeof x.en!=='string'))throw Error('文件格式不正确');const seen=new Set(all().map(x=>x.cn));const add=data.filter(x=>!seen.has(x.cn)&&seen.add(x.cn));custom.push(...add);save();render();alert(`成功导入 ${add.length} 条新增词条；重复中文词条已跳过。`)}catch(e){alert('导入失败：'+e.message)}};r.readAsText(f)};input.click()};
+$('reset').onclick=()=>{if(!confirm('只清除当前浏览器中你自己新增的词条，原始词典不受影响。确定吗？'))return;custom=[];save();render()};load();render();
+</script></body></html>
