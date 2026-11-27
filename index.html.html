@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n<meta name="theme-color" content="#f5f6f8">
+<title>雅思阅读同替学习</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#f5f6f8; color:#1a1a1a; line-height:1.6; }
+  .app { max-width:860px; margin:0 auto; padding:16px 16px 80px; }
+  h1 { font-size:1.4rem; margin:8px 0 16px; }
+  h2 { font-size:1.1rem; margin:20px 0 10px; }
+  .card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .btn { display:inline-block; padding:10px 18px; border-radius:10px; border:none; background:#2f6fed; color:#fff; font-size:1rem; cursor:pointer; margin:4px 6px 4px 0; min-height:44px; }
+  .btn:active { opacity:.8; }
+  .btn.secondary { background:#e8ecf4; color:#2f6fed; }
+  .btn.ghost { background:transparent; color:#2f6fed; border:1px solid #c9d6f0; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .input { width:100%; padding:12px 14px; border-radius:10px; border:1px solid #d6dbe6; font-size:1rem; outline:none; }
+  .input:focus { border-color:#2f6fed; }
+  .muted { color:#6b7280; font-size:.9rem; }
+  .cn-title { font-weight:600; font-size:1.05rem; }
+  .en-list { margin:6px 0 0; padding:0; list-style:none; }
+  .en-list li { padding:6px 0; border-bottom:1px dashed #eef0f4; font-family:"SF Mono",Menlo,Consolas,monospace; font-size:.95rem; word-break:break-word; }
+  .en-list li:last-child { border-bottom:none; }
+  .day-header { display:flex; justify-content:space-between; align-items:center; cursor:pointer; user-select:none; padding:4px 0; }
+  .day-header .arrow { transition:transform .2s; color:#9aa3b2; }
+  .day-header.open .arrow { transform:rotate(90deg); }
+  .item-link { display:block; padding:10px 12px; border-radius:8px; cursor:pointer; border-bottom:1px solid #f0f2f6; }
+  .item-link:hover { background:#f7f9fc; }
+  .item-link:last-child { border-bottom:none; }
+  .pill { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:20px; background:#eef3ff; color:#2f6fed; margin-left:6px; vertical-align:middle; }
+  .pill.gray { background:#f1f2f4; color:#6b7280; }
+  .pill.orange { background:#fff3e6; color:#c2620a; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:600px) { .split { grid-template-columns:1fr; } }
+  .flashcard { background:#fff; border-radius:16px; min-height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 20px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.07); cursor:pointer; user-select:none; }
+  .flashcard .front { font-size:1.8rem; font-weight:700; }
+  .flashcard .back { font-size:1rem; text-align:left; width:100%; }
+  .flash-hint { color:#9aa3b2; font-size:.85rem; margin-top:14px; }
+  .option { display:block; width:100%; text-align:left; padding:12px 14px; margin:6px 0; border-radius:10px; border:1.5px solid #d6dbe6; background:#fff; font-size:1rem; cursor:pointer; min-height:44px; word-break:break-word; }
+  .option:hover { border-color:#b9c8ea; }
+  .option.selected { border-color:#2f6fed; background:#eef3ff; }
+  .option.correct { border-color:#2f9e5a; background:#e9f7ef; }
+  .option.wrong { border-color:#e5484d; background:#fdecec; }
+  .option.missed { border-color:#e6a817; background:#fff8e6; }
+  .option:disabled { cursor:default; }
+  .progress-bar { height:6px; background:#e8ecf4; border-radius:3px; overflow:hidden; margin:10px 0; }
+  .progress-bar > div { height:100%; background:#2f6fed; transition:width .2s; }
+  .result-item { border-bottom:1px solid #eef0f4; padding:10px 0; }
+  .result-item:last-child { border-bottom:none; }
+  .tag { font-size:.78rem; padding:1px 7px; border-radius:5px; margin-right:5px; }
+  .tag.ok { background:#e9f7ef; color:#2f9e5a; }
+  .tag.no { background:#fdecec; color:#e5484d; }
+  .hidden { display:none !important; }
+  .back-btn { margin-bottom:12px; }
+  .topic-content { white-space:pre-wrap; font-size:.95rem; }
+  .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center; }
+  .stat-grid .num { font-size:1.5rem; font-weight:700; color:#2f6fed; }
+  .stat-grid .label { font-size:.8rem; color:#6b7280; }
+
+  .btn-row .btn { flex:0 0 auto; }
+  @media (max-width:600px) {
+    body { font-size:16px; }
+    .app { padding:12px 12px calc(28px + env(safe-area-inset-bottom)); }
+    h1 { font-size:1.32rem; line-height:1.35; margin:8px 0 14px; }
+    h2 { font-size:1.05rem; margin:18px 0 9px; }
+    .card { padding:13px; border-radius:13px; margin-bottom:10px; }
+    .btn-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .btn-row .btn { width:100%; min-width:0; margin:0; padding:10px 8px; font-size:.92rem; white-space:normal; line-height:1.35; }
+    .btn { min-height:46px; }
+    .input { min-height:46px; font-size:16px; }
+    .split { grid-template-columns:1fr; gap:12px; }
+    .stat-grid { gap:6px; }
+    .stat-grid .num { font-size:1.28rem; }
+    .stat-grid .label { font-size:.74rem; }
+    .option { padding:13px 12px; font-size:1rem; line-height:1.45; }
+    .day-header { min-height:44px; }
+    .item-link { padding:12px 8px; }
+    .flashcard { min-height:240px; padding:24px 16px; }
+  }
+  @media (max-width:360px) {
+    .stat-grid { grid-template-columns:1fr 1fr; }
+    .btn-row { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const DATA = {
+  "days": [
+    {"day":1,"items":[
+      {"id":"d1-01","cn":"依靠","en":["rely on","depend on","reliance on","be based on","draw on","underlie","place great importance on","standard of"],"type":"standard","canType3":true,"note":""},
+      {"id":"d1-02","cn":"恰当的","en":["suitable","appropriate","proper","if necessary"],"antonym":["inappropriate","hard","difficult"],"type":"standard","canType3":true,"note":"反义：inappropriate / hard / difficult"},
+      {"id":"d1-03","cn":"停止","en":["stop","halt","pause","prevent","hinder","hamper","impede"],"type":"standard","canType3":true,"note":""},
+      {"id":"d1-04","cn":"祖先","en":["ancestor","early tribes","early generation","early incarnation","forebear","forefather","predecessor","the past"],"type":"standard","canType3":true,"note":""},
+      {"id":"d1-05","cn":"居民","en":["inhabitant","resident","citizen","civilian","occupant","dweller","native/local/indigenous people","community"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":2,"items":[
+      {"id":"d2-01","cn":"不同的","en":["distinct","distinctive","differing","different","distinction","difference"],"type":"standard","canType3":true,"note":""},
+      {"id":"d2-02","cn":"气味","en":["smell","scent","aroma","odour","odor","olfaction"],"type":"standard","canType3":true,"note":""},
+      {"id":"d2-03","cn":"导致","en":["prompt","cause","lead to","result in","contribute to","trigger","engender","as a result"],"type":"standard","canType3":true,"note":""},
+      {"id":"d2-04","cn":"由于","en":["because of","due to","result from","thanks to","as a result of"],"type":"standard","canType3":true,"note":""},
+      {"id":"d2-05","cn":"病","en":["medical conditions","medical complaints","medical problems","illness","disease","disorder","physical discomfort","syndrome"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":3,"items":[
+      {"id":"d3-01","cn":"大","en":["huge","large","vast","giant","gigantic","titanic","tremendous","massive","immense","enormous","significant","immeasurable","colossal","big"],"type":"standard","canType3":true,"note":""},
+      {"id":"d3-02","cn":"成功","en":["success","achievement","attainment","performance","accomplishment"],"type":"standard","canType3":true,"note":""},
+      {"id":"d3-03","cn":"使用","en":["use","exert","utilise","manipulate","take advantage of","harness","employ","exploit"],"type":"standard","canType3":true,"note":""},
+      {"id":"d3-04","cn":"否定","en":["little","barely","hardly","scarcely","rarely","seldom","merely"],"type":"standard","canType3":true,"note":"= NO"},
+      {"id":"d3-05","cn":"区分","en":["distinguish","differ","differentiate","discriminate","recognise","realise","tell the difference between A and B","tell","divide","fork","split"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":4,"items":[
+      {"id":"d4-01","cn":"现实可行的","en":["realistic","valid","viable","practical","feasible","achievable"],"type":"standard","canType3":true,"note":""},
+      {"id":"d4-02","cn":"（创造）术语","en":["coin","known as","name","call","refer to(as)","describe","talk about","term"],"type":"standard","canType3":true,"note":""},
+      {"id":"d4-03","cn":"表示并列","en":["and","as well as","in addition(to)","besides","other than","along with","accompanying","coupled with","apart from","not only...but also..."],"type":"standard","canType3":true,"note":""},
+      {"id":"d4-04","cn":"寿命","en":["life expectancy","longevity","life time","life span","lifespan","live long","human life"],"type":"standard","canType3":true,"note":""},
+      {"id":"d4-05","cn":"限制","en":["limited","restricted","minimal","confined","constricted","restrained"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":5,"items":[
+      {"id":"d5-01","cn":"相似的","en":["similar","resemble","like","look like","be compared to","same in essence"],"type":"standard","canType3":true,"note":"不能和 same 替换"},
+      {"id":"d5-02","cn":"损伤","en":["impair","damage","destroy","deteriorate","weaken","worsen"],"type":"standard","canType3":true,"note":""},
+      {"id":"d5-03","cn":"建立，开始","en":["establish","create","introduce","launch","initiate","embark","start","begin","found"],"type":"standard","canType3":true,"note":""},
+      {"id":"d5-04","cn":"下降","en":["downward","not rising","fall","diminish","decline","slow","decrease","slump","crash","reduce","drop","vanish"],"type":"standard","canType3":true,"note":""},
+      {"id":"d5-05","cn":"上升","en":["upward","rise","raise","increase","soar","higher","growth","heightened"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":6,"items":[
+      {"id":"d6-01","cn":"改变","en":["change","alter","shift","transform","convert","revise","revision","never be the same again","low/high","fast/slow","more/less"],"type":"standard","canType3":true,"note":""},
+      {"id":"d6-02","cn":"重要的","en":["important","key","critical","crucial","essential","necessary","paramount","momentous","indispensable","vital","principal","significant"],"type":"standard","canType3":true,"note":""},
+      {"id":"d6-03","cn":"发达的","en":["developed","advanced","improved","perfected","expanded","sophisticated","complicated","perfect"],"type":"standard","canType3":true,"note":""},
+      {"id":"d6-04","cn":"表明","en":["show","suggest","demonstrate","illustrate","indicate"],"type":"standard","canType3":true,"note":""},
+      {"id":"d6-05","cn":"技巧","en":["skill","technique","practice","ability","capacity","capability","faculty","feat"],"type":"standard","canType3":true,"note":""},
+      {"id":"d6-06","cn":"可能性","en":["potential","chance","likelihood","possibility","odd","prospect","be liable to","could/perhaps/maybe"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":7,"items":[
+      {"id":"d7-01","cn":"模仿","en":["emulate","mimic","imitate","reproduce","duplicate","replicate","forge","copy"],"type":"standard","canType3":true,"note":""},
+      {"id":"d7-02","cn":"代替","en":["replace","take over","supersede","substitute","later","instead of","take the place of","rather than","more advanced A...the earlier B"],"type":"standard","canType3":true,"note":"比较关系"},
+      {"id":"d7-03","cn":"合法的","en":["legal","lawful","justified","legitimate"],"type":"standard","canType3":true,"note":""},
+      {"id":"d7-04","cn":"复杂的","en":["complex","sophisticated","complicated","compound","comprehensive","puzzled","ambiguous"],"type":"standard","canType3":true,"note":""},
+      {"id":"d7-05","cn":"通过","en":["by","by means of","by way of","via","through","as the means of","rely on","depend on","resort to","cite","quote"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":8,"items":[
+      {"id":"d8-01","cn":"标准","en":["criteria","norm","rule","standard","formulate","formulation","prescribe","prescription","provision"],"type":"standard","canType3":true,"note":""},
+      {"id":"d8-02","cn":"解决","en":["deal with","cope with","solve","resolve","dispose"],"type":"standard","canType3":true,"note":""},
+      {"id":"d8-03","cn":"环保","en":["low-carbon","eco-friendly","environmental-friendly","economical"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":9,"items":[
+      {"id":"d9-01","cn":"分开","en":["separate","divide","isolate","insulate","independent","inaccessible"],"type":"standard","canType3":true,"note":""},
+      {"id":"d9-02","cn":"快/立即","en":["rapid","swift","prompt","quick","sharp","sudden","immediate"],"type":"standard","canType3":true,"note":""},
+      {"id":"d9-03","cn":"忍受","en":["tolerate","put up with sth","accept","bear","stand","endure","withstand","weather"],"type":"standard","canType3":true,"note":""},
+      {"id":"d9-04","cn":"破坏","en":["damage","destroy","ravage","demolish","wreck","devastate","obliterate","flatten","ruin"],"type":"standard","canType3":true,"note":""},
+      {"id":"d9-05","cn":"转折","en":["though","although","in spite of","despite","while","even","yet","nonetheless","nevertheless","ironically","but","however"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":10,"items":[
+      {"id":"d10-01","cn":"骤减","en":["slump","plummet","plunge","dive","crash","fall","drop"],"type":"standard","canType3":true,"note":""},
+      {"id":"d10-02","cn":"严峻","en":["hardship","collapse","tough","demanding","severe","serious","deteriorate","strict","burdensome","rigid","rigorous","arduous","exacting"],"type":"standard","canType3":true,"note":""},
+      {"id":"d10-03","cn":"停止","en":["curb","confine","restrict","constrict","ban","bar","prohibit","prevent","forbid","deter","proscribe","do not allow","do not permit","stop","halt"],"type":"standard","canType3":true,"note":""},
+      {"id":"d10-04","cn":"消失","en":["perish","vanish","disappear","eradicate","eliminate","turn off","die out","extinct","extinguish","exterminate","wipe off"],"type":"standard","canType3":true,"note":""},
+      {"id":"d10-05","cn":"条件","en":["if","whether","while","once","when","with","without","after","unless"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":11,"items":[
+      {"id":"d11-01","cn":"句子中出现没什么用的词（信号词）","en":["find","claim","illustrate","suggest","trace","uncover","figure out","work out","demonstrate","show","indicate","argue","conclude","belief","assert","consider","reveal","observe","convince","take into"],"type":"signal","canType3":true,"note":"信号词/提示词"},
+      {"id":"d11-02","cn":"著名（好）","en":["famous","well-known","outstanding","legendary","prominent","eminent","renowned","popular","prevailed","prevail","prevalence"],"type":"standard","canType3":true,"note":""},
+      {"id":"d11-03","cn":"著名（坏）","en":["notorious","notoriety","infamous"],"type":"standard","canType3":false,"note":"贬义"},
+      {"id":"d11-04","cn":"展望","en":["future","potential","possibility","underlying","has far to go","hope","with","will do sth"],"type":"standard","canType3":true,"note":""},
+      {"id":"d11-05","cn":"相同","en":["as...as","same","equal to"],"type":"standard","canType3":false,"note":""},
+      {"id":"d11-06","cn":"结果","en":["in the end","in final","finally","at last","consequence","conclusion","eventually","ultimately"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":12,"items":[
+      {"id":"d12-01","cn":"来源","en":["come from","stem from","originate from","derive from","root in","begin with","at the outset"],"type":"standard","canType3":true,"note":""},
+      {"id":"d12-02","cn":"古代","en":["ancient","older","earlier","in the past","centuries ago","ancestor","antique","prior to","precedent","beforehand","fossil"],"type":"standard","canType3":true,"note":""},
+      {"id":"d12-03","cn":"感知","en":["perceive","sense","know","aware","conscious","realise","recognise"],"type":"standard","canType3":true,"note":""},
+      {"id":"d12-04","cn":"猜想","en":["presume","assume","assumption","reckon","estimate","assess","hypothesis"],"type":"standard","canType3":true,"note":""},
+      {"id":"d12-05","cn":"分析（测试）","en":["analyse","examine","test","detect","experiment","research","study","survey","investigation","investigate","trial"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":13,"items":[
+      {"id":"d13-01","cn":"修改","en":["proofread","revise","alter","amend","correct","improve","rewrite","adjust","modify","adapt"],"type":"standard","canType3":true,"note":""},
+      {"id":"d13-02","cn":"改变","en":["change","alter","shift","transform","convert","turn"],"type":"standard","canType3":true,"note":""},
+      {"id":"d13-03","cn":"可能","en":["possible","probably","predictable","expected","foreseeing","inevitable","anticipate","unavoidable","be likely to"],"type":"standard","canType3":true,"note":""},
+      {"id":"d13-04","cn":"主要/重要/基本/首要","en":["main","primary","prime","principal","dominant","dominate","predominant","predominate","core","elemental","central","key","important","magnificent","significant","considerable","crucial","vital","critical","chief","leading","basic","underlying","fundamental","give priority to","initial","original","mainly","originally","primarily","principally","initially"],"type":"standard","canType3":true,"note":""},
+      {"id":"d13-05","cn":"多","en":["various","different","versatile","many","much","diversity","diversified","massive","numerous","considerable","several","all-around","many-sided","a raft of","a variety of","a lot of","lots of","a kind of","kinds of","plenty of","a scale of","a range of","a host of","a mass of","an amount of","amounts of","a couple of","a great deal of","sorts of","a number of","a load of","loads of"],"type":"standard","canType3":true,"note":""}
+    ]},
+    {"day":14,"items":[
+      {"id":"d14-01","cn":"充足，大量，繁荣","en":["adequate","abundant","sufficient","enough","prosper","prosperous","prosperity","nourishing","nourish","nourishment","flourishing","flourish","thriving","thrive","booming"],"type":"standard","canType3":true,"note":""},
+      {"id":"d14-02","cn":"发展（提高）","en":["evolve","develop","upgrade","progress","advance","grow","promote","improve","boost","encourage","increase"],"type":"standard","canType3":true,"note":""},
+      {"id":"d14-03","cn":"超过","en":["exceed","transcend","over","beyond","in excess of","surpass","overtake","more than"],"type":"standard","canType3":true,"note":""},
+      {"id":"d14-04","cn":"强调","en":["furthermore","what's more","moreover"],"type":"standard","canType3":false,"note":""},
+      {"id":"d14-05","cn":"因果关系","en":["because","since","thanks to","owing to","due to","as","therefore","so","as the result","hence","thus","in consequence","cause","affect","trigger","help","encourage","stimulate","result","determine","lead to","pose to","have impact on","have effect on","have responsibility of","be responsible for","play a role in"],"type":"special","canType3":true,"note":"因果专题"}
+    ]}
+  ],
+  "topics": {
+    "antonym": [
+      {"id":"ant-01","cn":"恰当的","en":["suitable","appropriate","proper"],"antonym":["inappropriate","hard","difficult"]}
+    ],
+    "pollution": {"title":"污染专题","content":"污染相关表达：pollution, environmental cost, physical conditions\n污染种类：\nland 土地污染：laid waste, unwanted\nwater 水污染：open water (water source: lake, river, sea loch)\nair 空气污染：greenhouse gases (carbon dioxide, methane), sulfur, nitrogen\n原材料污染：chemicals, pesticides, fertilizers, fungicide\n导致污染：fossil based fuel: coal, firewood, oil, petrol\n解决污染：non-fossil based fuel: renewable/sustainable/clean energy"},
+    "signal": {"title":"信号词专题","content":"句子中出现没什么用的词：find, claim, illustrate, suggest, trace, uncover, figure out, work out, demonstrate, show, indicate, argue, conclude, belief, assert, consider, reveal, observe, convince, take into"},
+    "causal": {"title":"因果专题","content":"原因和结果中至少有一边是完整句：\n因为：because, since, thanks to, owing to, due to, as\n所以：therefore, so, as the result, hence, thus, in consequence\n原因结果是一句话：原因是主语；结果是宾语：cause, affect, trigger, help, encourage, stimulate, result, determine, lead to, pose to, have impact on, have effect on, have responsibility of, be responsible for, play a role in"}
+  }
+};
+</script>
+
+<script>
+const app = document.getElementById('app');
+const LS_KEY = 'ielts_syn_progress_v1';
+let state = { route:'home', day:null, item:null, testScope:null, testQuestions:[], testIndex:0, testAnswers:[], flashCards:[], flashIndex:0, flashFlipped:false, overviewOpen:{}, testRunId:null, testSavedFor:null, testFromWrongbook:false, selectedTestType:'mixed' };
+
+function emptyProgress(){ return {learned:{},tests:[],wrongs:[],studyDates:[]}; }
+function loadProgress(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(LS_KEY));
+    const p=raw&&typeof raw==='object'?raw:emptyProgress();
+    p.learned=p.learned&&typeof p.learned==='object'?p.learned:{};
+    p.tests=Array.isArray(p.tests)?p.tests:[];
+    p.wrongs=Array.isArray(p.wrongs)?p.wrongs:[];
+    p.studyDates=Array.isArray(p.studyDates)?p.studyDates:[];
+    return p;
+  }catch{return emptyProgress();}
+}
+function saveProgress(p){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(p)); return true; }
+  catch(e){ alert('浏览器暂时无法保存进度，请检查 Safari 的网站数据或储存空间。'); return false; }
+}
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function recordStudyDay(p){ const k=todayKey(); if(!p.studyDates.includes(k))p.studyDates.push(k); p.studyDates=p.studyDates.slice(-365); }
+function allItems(){ const a=[]; DATA.days.forEach(d=>d.items.forEach(it=>a.push({...it,day:d.day}))); return a; }
+function itemsByDay(day){ const d=DATA.days.find(x=>x.day===day); return d?d.items.map(it=>({...it,day})):[]; }
+function itemsInRange(from,to){ const a=[]; DATA.days.forEach(d=>{ if(d.day>=from&&d.day<=to) d.items.forEach(it=>a.push({...it,day:d.day})); }); return a; }
+function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
+function uniq(a){ return Array.from(new Set(a)); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function go(route,opts={}){ state.route=route; Object.assign(state,opts); render(); window.scrollTo(0,0); }
+
+function render(){
+  switch(state.route){
+    case 'home': renderHome(); break;
+    case 'overview': renderOverview(); break;
+    case 'overview-item': renderOverviewItem(); break;
+    case 'learn': renderLearn(); break;
+    case 'test-config': renderTestConfig(); break;
+    case 'test-run': renderTestRun(); break;
+    case 'test-result': renderTestResult(); break;
+    case 'wrongbook': renderWrongbook(); break;
+    case 'flash-config': renderFlashConfig(); break;
+    case 'flash-run': renderFlashRun(); break;
+    case 'topics': renderTopics(); break;
+    case 'topic-antonym': renderAntonym(); break;
+    case 'topic-pollution': renderTopicContent('pollution'); break;
+    case 'topic-signal': renderTopicContent('signal'); break;
+    case 'topic-causal': renderTopicContent('causal'); break;
+    default: renderHome();
+  }
+}
+
+function renderHome(){
+  const p=loadProgress();
+  const learnedCount=Object.values(p.learned).filter(Boolean).length;
+  const totalItems=allItems().length;
+  const lastTests=p.tests.slice(-5);
+  const avg=lastTests.length?Math.round(lastTests.reduce((s,t)=>s+t.rate,0)/lastTests.length):0;
+  const totalCorrect=p.tests.reduce((s,t)=>s+(t.correct||0),0);
+  const totalAnswered=p.tests.reduce((s,t)=>s+(t.total||0),0);
+  app.innerHTML=`
+    <h1>雅思阅读同替学习</h1>
+    <input class="input" id="search" placeholder="搜索中文或英文…" autocomplete="off" />
+    <div id="searchResult"></div>
+    <h2>学习模式</h2>
+    <div class="card"><div class="btn-row">
+      <button class="btn" onclick="go('overview')">全览模式</button>
+      <button class="btn" onclick="go('learn',{day:1})">按天学习</button>
+      <button class="btn" onclick="go('test-config')">测试环节</button>
+      <button class="btn" onclick="go('flash-config')">闪卡模式</button>
+      <button class="btn secondary" onclick="go('topics')">专题页</button>
+      <button class="btn secondary" onclick="go('wrongbook')">错题本（${p.wrongs.length}）</button>
+    </div></div>
+    <h2>学习进度</h2>
+    <div class="card">
+      <div class="stat-grid">
+        <div><div class="num">${learnedCount}/${DATA.days.length}</div><div class="label">已学天数</div></div>
+        <div><div class="num">${p.studyDates.length}</div><div class="label">学习日期</div></div>
+        <div><div class="num">${p.tests.length}</div><div class="label">测试次数</div></div>
+      </div>
+      <div class="progress-bar"><div style="width:${Math.round(learnedCount/DATA.days.length*100)}%"></div></div>
+      <div class="muted">已完成 ${learnedCount} / ${DATA.days.length} 天 · 词汇义项共 ${totalItems} 条</div>
+      <div class="muted" style="margin-top:5px">累计测试正确率：${totalAnswered?Math.round(totalCorrect/totalAnswered*100):0}% · 最近五次平均：${avg}%</div>
+      <div class="muted" style="margin-top:5px">学习记录仅保存在当前浏览器设备中。</div>
+      <button class="btn ghost" style="margin-top:8px" onclick="resetProgress()">清空全部学习记录</button>
+    </div>
+    ${lastTests.length?`<h2>最近测试</h2><div class="card">${lastTests.slice().reverse().map(t=>`<div class="result-item"><strong>${new Date(t.date).toLocaleString()}</strong><div class="muted">${t.correct}/${t.total} 题正确 · ${t.rate}%</div></div>`).join('')}</div>`:''}`;
+  const search=document.getElementById('search');
+  const result=document.getElementById('searchResult');
+  search.addEventListener('input',()=>{
+    const q=search.value.trim().toLowerCase();
+    if(!q){result.innerHTML='';return;}
+    const hits=allItems().filter(it=>it.cn.toLowerCase().includes(q)||it.en.some(e=>e.toLowerCase().includes(q))).slice(0,20);
+    if(!hits.length){result.innerHTML='<div class="card muted">没有找到匹配项</div>';return;}
+    result.innerHTML=`<div class="card">${hits.map(it=>`
+      <div class="item-link" onclick="openItem('${it.id}')">
+        <span class="cn-title">${esc(it.cn)}</span><span class="pill gray">第${it.day}天</span>
+        <div class="muted">${esc(it.en.slice(0,4).join(' / '))}${it.en.length>4?' …':''}</div>
+      </div>`).join('')}</div>`;
+  });
+}
+function openItem(id){ const it=allItems().find(x=>x.id===id); if(!it)return; go('overview-item',{item:it}); }
+function resetProgress(){ if(confirm('确定清空所有学习进度、测试记录和错题本？此操作无法撤销。')){ localStorage.removeItem(LS_KEY); render(); } }
+
+function renderOverview(){
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('home')">← 返回主页</button>
+    <h1>全览模式</h1>
+    <div class="muted" style="margin-bottom:10px">按天分组，点中文查看英文同替。</div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="toggleAllOverview(true)">展开全部</button>
+      <button class="btn secondary" onclick="toggleAllOverview(false)">收起全部</button>
+    </div>
+    <div id="overviewList"></div>`;
+  renderOverviewList();
+}
+function renderOverviewList(){
+  const list=document.getElementById('overviewList');
+  list.innerHTML=DATA.days.map(d=>{
+    const open=state.overviewOpen[d.day]!==false;
+    return `<div class="card">
+      <div class="day-header ${open?'open':''}" onclick="toggleDay(${d.day})">
+        <strong>第 ${d.day} 天</strong><span class="muted">${d.items.length} 个义项</span><span class="arrow">▶</span>
+      </div>
+      <div class="${open?'':'hidden'}">
+        ${d.items.map(it=>`<div class="item-link" onclick="openItem('${it.id}')">
+          <span class="cn-title">${esc(it.cn)}</span>
+          ${it.type!=='standard'?`<span class="pill orange">${typeLabel(it.type)}</span>`:''}
+          <span class="pill gray">${it.en.length} 个同替</span>
+        </div>`).join('')}
+      </div></div>`;
+  }).join('');
+}
+function typeLabel(t){ return {antonym:'反义',signal:'信号词',special:'专题'}[t]||t; }
+function toggleDay(day){ state.overviewOpen[day]=state.overviewOpen[day]===false?true:false; renderOverviewList(); }
+function toggleAllOverview(open){ DATA.days.forEach(d=>state.overviewOpen[d.day]=open); renderOverviewList(); }
+
+function renderOverviewItem(){
+  const it=state.item;
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('overview')">← 返回全览</button>
+    <div class="card">
+      <div class="cn-title" style="font-size:1.2rem">${esc(it.cn)}</div>
+      <div class="muted" style="margin-top:4px">第 ${it.day} 天 · ${it.en.length} 个同替</div>
+      ${it.note?`<div class="muted" style="margin-top:6px">提示：${esc(it.note)}</div>`:''}
+      <ul class="en-list">${it.en.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+      ${it.antonym?`<div style="margin-top:12px"><span class="tag no">反义</span><ul class="en-list">${it.antonym.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="go('flash-config')">去闪卡复习</button>
+      <button class="btn secondary" onclick="go('test-config')">去测试</button>
+    </div>`;
+}
+
+function renderLearn(){
+  const day=state.day||1;
+  const items=itemsByDay(day);
+  const p=loadProgress();
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('home')">← 返回主页</button>
+    <h1>按天学习</h1>
+    <div class="btn-row">${DATA.days.map(d=>`<button class="btn ${d.day===day?'':'secondary'}" onclick="go('learn',{day:${d.day}})">第${d.day}天${p.learned['day-'+d.day]?' ✓':''}</button>`).join('')}</div>
+    <div class="progress-bar"><div style="width:${(day/DATA.days.length)*100}%"></div></div>
+    <h2>第 ${day} 天 · ${items.length} 个义项</h2>
+    ${items.map(it=>`<div class="card"><div class="split">
+      <div><div class="muted">中文</div><div class="cn-title">${esc(it.cn)}</div>${it.note?`<div class="muted" style="margin-top:4px">${esc(it.note)}</div>`:''}</div>
+      <div><div class="muted">英文同替</div><ul class="en-list">${it.en.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+      ${it.antonym?`<div style="margin-top:8px"><span class="tag no">反义</span><ul class="en-list">${it.antonym.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}</div>
+    </div></div>`).join('')}
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn" onclick="markLearned(${day})">标记第 ${day} 天已学完</button>
+      <button class="btn secondary" onclick="go('test-config',{testScope:{from:${day},to:${day}}})">学完了，去测试</button>
+      ${day<DATA.days.length?`<button class="btn ghost" onclick="go('learn',{day:${day+1}})">下一天 →</button>`:''}
+    </div>`;
+}
+function markLearned(day){ const p=loadProgress(); p.learned['day-'+day]=true; recordStudyDay(p); saveProgress(p); alert(`第 ${day} 天已标记为学完`); render(); }
+
+function renderTestConfig(){
+  const scope=state.testScope||{from:1,to:DATA.days.length};
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('home')">← 返回主页</button>
+    <h1>测试环节</h1>
+    <div class="card"><h2>测试范围</h2>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="setScope(1,1)">第1天</button>
+        <button class="btn secondary" onclick="setScope(1,7)">第1–7天</button>
+        <button class="btn secondary" onclick="setScope(8,14)">第8–14天</button>
+        <button class="btn secondary" onclick="setScope(1,DATA.days.length)">全部</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+        <span class="muted">从第</span><input class="input" id="from" type="number" min="1" max="${DATA.days.length}" value="${scope.from}" style="width:70px" />
+        <span class="muted">到第</span><input class="input" id="to" type="number" min="1" max="${DATA.days.length}" value="${scope.to}" style="width:70px" />
+        <span class="muted">天</span>
+      </div>
+    </div>
+    <div class="card"><h2>题型</h2>
+      <div class="btn-row">
+        <button class="btn ${state.selectedTestType==='type1'?'':'secondary'}" onclick="chooseTestType('type1')">题型1：中文→多选英文</button>
+        <button class="btn ${state.selectedTestType==='type2'?'':'secondary'}" onclick="chooseTestType('type2')">题型2：英文→多选中文</button>
+        <button class="btn ${state.selectedTestType==='type3'?'':'secondary'}" onclick="chooseTestType('type3')">题型3：英文→五选三英文</button>
+        <button class="btn ${state.selectedTestType==='mixed'?'':'secondary'}" onclick="chooseTestType('mixed')">混合随机</button>
+      </div>
+    </div>
+    <div class="card"><h2>题量</h2>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="startTest(state.selectedTestType,10)">10 题</button>
+        <button class="btn secondary" onclick="startTest(state.selectedTestType,20)">20 题</button>
+        <button class="btn secondary" onclick="startTest(state.selectedTestType,50)">50 题</button>
+      </div>
+      <div class="muted">当前题型：${state.selectedTestType==='mixed'?'混合随机':typeName(state.selectedTestType)}。选好题型和题量后开始测试。</div>
+    </div>`;
+  document.getElementById('from').addEventListener('change',e=>{ if(!state.testScope)state.testScope={from:1,to:DATA.days.length}; state.testScope.from=+e.target.value; });
+  document.getElementById('to').addEventListener('change',e=>{ if(!state.testScope)state.testScope={from:1,to:DATA.days.length}; state.testScope.to=+e.target.value; });
+}
+function chooseTestType(type){ state.selectedTestType=type; renderTestConfig(); }
+function setScope(from,to){ state.testScope={from,to}; renderTestConfig(); }
+
+function startTest(type,count=10){
+  const scope=state.testScope||{from:1,to:DATA.days.length};
+  const from=Math.max(1,Math.min(scope.from,scope.to));
+  const to=Math.max(scope.from,scope.to);
+  const pool=itemsInRange(from,to);
+  if(!pool.length){alert('该范围没有条目');return;}
+  const questions=buildQuestions(pool,type||'mixed',count);
+  if(!questions.length){alert('该范围无法生成题目');return;}
+  state.testQuestions=questions; state.testIndex=0; state.testAnswers=[]; state.testScope={from,to}; state.testRunId=String(Date.now())+'-'+Math.random().toString(36).slice(2); state.testSavedFor=null; state.testFromWrongbook=false;
+  go('test-run');
+}
+
+function buildQuestions(pool,type,count){
+  const all=allItems();
+  const types=type==='mixed'?['type1','type2','type3']:[type];
+  const candidates={type1:[],type2:[],type3:[]};
+  pool.forEach(item=>{
+    if(types.includes('type1')){const q=buildType1(item,pool,all);if(q)candidates.type1.push(q);}
+    if(types.includes('type2')){const q=buildType2(item,pool,all);if(q)candidates.type2.push(q);}
+    if(types.includes('type3')){const q=buildType3(item,all);if(q)candidates.type3.push(q);}
+  });
+  Object.keys(candidates).forEach(k=>candidates[k]=shuffle(candidates[k]));
+  const qs=[];
+  let round=0, guard=0;
+  while(qs.length<count&&guard<5000){
+    let added=false;
+    for(const t of types){
+      const q=candidates[t][round];
+      if(q&&qs.length<count){qs.push(q);added=true;}
+    }
+    if(!added)break;
+    round++;guard++;
+  }
+  return shuffle(qs).slice(0,count);
+}
+function buildType1(item,pool,all){
+  const correct=uniq(item.en);
+  if(correct.length<2)return null;
+  const dis=[];
+  shuffle(all.filter(x=>x.day===item.day&&x.id!==item.id)).forEach(x=>x.en.forEach(e=>{if(!correct.includes(e))dis.push(e);}));
+  shuffle(all.filter(x=>x.day!==item.day)).forEach(x=>x.en.forEach(e=>{if(!correct.includes(e))dis.push(e);}));
+  const ud=uniq(dis).filter(e=>!correct.includes(e)).slice(0,10);
+  const options=shuffle([...correct,...ud]);
+  return {type:'type1',prompt:item.cn,promptLabel:'中文',correct,options,item};
+}
+function buildType2(item,pool,all){
+  const en=item.en[0];
+  const correct=uniq(all.filter(x=>x.en.includes(en)).map(x=>x.cn));
+  if(!correct.length)return null;
+  const dp=uniq(all.filter(x=>!correct.includes(x.cn)).map(x=>x.cn));
+  const dis=shuffle(dp).slice(0,Math.max(0,5-correct.length));
+  const options=shuffle([...correct,...dis]);
+  return {type:'type2',prompt:en,promptLabel:'英文',correct,options,item};
+}
+function buildType3(item,all){
+  if(item.canType3===false||uniq(item.en).length<3)return null;
+  const correct=shuffle(uniq(item.en)).slice(0,3);
+  const cs=new Set(correct);
+  const dis=[];
+  shuffle(all.filter(x=>x.day===item.day&&x.id!==item.id)).forEach(x=>x.en.forEach(e=>{if(!cs.has(e)&&!item.en.includes(e))dis.push(e);}));
+  shuffle(all.filter(x=>x.day!==item.day)).forEach(x=>x.en.forEach(e=>{if(!cs.has(e)&&!item.en.includes(e))dis.push(e);}));
+  const ud=uniq(dis).slice(0,2);
+  if(ud.length<2)return null;
+  const options=shuffle([...correct,...ud]);
+  return {type:'type3',prompt:item.en[0],promptLabel:'英文',correct,options,item};
+}
+
+function renderTestRun(){
+  const q=state.testQuestions[state.testIndex];
+  if(!q){go('test-result');return;}
+  const total=state.testQuestions.length;
+  const selected=state.testAnswers[state.testIndex]?.selected||[];
+  const submitted=state.testAnswers[state.testIndex]?.submitted||false;
+  const answered=state.testAnswers.filter(a=>a&&a.submitted).length;
+  app.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="btn ghost" onclick="confirmQuitTest()">← 退出</button>
+      <span class="muted">${state.testIndex+1} / ${total}</span>
+    </div>
+    <div class="progress-bar"><div style="width:${(answered/total)*100}%"></div></div>
+    <div class="card">
+      <div class="muted">${q.promptLabel} · ${typeName(q.type)}</div>
+      <div class="cn-title" style="font-size:1.3rem;margin:8px 0 4px">${esc(q.prompt)}</div>
+      <div class="muted" style="margin-bottom:12px">${q.type==='type1'?'选出全部正确同替':q.type==='type2'?'选出全部正确中文义项（多义可多选）':'从 5 个选项中选出 3 个正确同替'}</div>
+      <div id="options">${q.options.map((opt,idx)=>{
+        let cls='option';
+        if(selected.includes(opt))cls+=' selected';
+        if(submitted){
+          const isC=q.correct.includes(opt);
+          if(isC&&selected.includes(opt))cls='option correct';
+          else if(isC&&!selected.includes(opt))cls='option missed';
+          else if(!isC&&selected.includes(opt))cls='option wrong';
+        }
+        return `<button class="${cls}" ${submitted?'disabled':''} onclick="toggleOption(${idx})">${esc(opt)}</button>`;
+      }).join('')}</div>
+      ${q.type==='type3'&&!submitted?`<div class="muted">已选 ${selected.length} / 3</div>`:''}
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      ${submitted?`<button class="btn" onclick="nextQuestion()">${state.testIndex+1<total?'下一题':'查看结果'}</button>`
+      :`<button class="btn" onclick="submitAnswer()" ${selected.length===0?'disabled':''}>提交</button>
+        <button class="btn ghost" onclick="skipQuestion()">跳过</button>`}
+    </div>`;
+}
+function typeName(t){ return {type1:'题型1 中文→多选英文',type2:'题型2 英文→多选中文',type3:'题型3 英文→五选三'}[t]; }
+function toggleOption(idx){
+  const q=state.testQuestions[state.testIndex];
+  const a=state.testAnswers[state.testIndex]||{selected:[],submitted:false};
+  if(a.submitted)return;
+  const opt=q.options[idx];
+  const set=new Set(a.selected);
+  if(q.type==='type3'){
+    if(set.has(opt))set.delete(opt);
+    else if(set.size<3)set.add(opt);
+    else return;
+  }else{
+    if(set.has(opt))set.delete(opt);else set.add(opt);
+  }
+  a.selected=Array.from(set);
+  state.testAnswers[state.testIndex]=a;
+  renderTestRun();
+}
+function submitAnswer(){
+  const q=state.testQuestions[state.testIndex];
+  const a=state.testAnswers[state.testIndex]||{selected:[],submitted:false};
+  a.submitted=true;
+  const cs=new Set(q.correct);
+  a.isCorrect=a.selected.length===q.correct.length&&a.selected.every(s=>cs.has(s));
+  state.testAnswers[state.testIndex]=a;
+  renderTestRun();
+}
+function skipQuestion(){ state.testAnswers[state.testIndex]={selected:[],submitted:true,isCorrect:false,skipped:true}; nextQuestion(); }
+function nextQuestion(){ if(state.testIndex+1<state.testQuestions.length){state.testIndex++;renderTestRun();}else{go('test-result');} }
+function confirmQuitTest(){ if(confirm('退出后本次进度不保存，确定？'))go('home'); }
+
+function persistTestResult(qs,ans,total,correctCount,rate){
+  if(state.testSavedFor===state.testRunId)return;
+  state.testSavedFor=state.testRunId;
+  const p=loadProgress();
+  p.tests.push({date:Date.now(),scope:state.testScope,total,correct:correctCount,rate});
+  if(p.tests.length>100)p.tests=p.tests.slice(-100);
+  qs.forEach((q,i)=>{
+    const key=(q.item?.id||q.prompt)+'|'+q.type;
+    const idx=p.wrongs.findIndex(w=>w.key===key);
+    if(ans[i]?.isCorrect){
+      if(idx>=0)p.wrongs.splice(idx,1);
+    }else{
+      const entry={key,type:q.type,prompt:q.prompt,promptLabel:q.promptLabel,correct:q.correct,options:q.options,item:q.item,selected:ans[i]?.selected||[],skipped:!!ans[i]?.skipped,lastWrong:Date.now(),attempts:(idx>=0?(p.wrongs[idx].attempts||1)+1:1)};
+      if(idx>=0)p.wrongs[idx]=entry;else p.wrongs.push(entry);
+    }
+  });
+  saveProgress(p);
+}
+function renderTestResult(){
+  const qs=state.testQuestions, ans=state.testAnswers;
+  const total=qs.length;
+  const correctCount=ans.filter(a=>a&&a.isCorrect).length;
+  const rate=total?Math.round((correctCount/total)*100):0;
+  persistTestResult(qs,ans,total,correctCount,rate);
+  const wrong=[];
+  qs.forEach((q,i)=>{ if(!ans[i]||!ans[i].isCorrect) wrong.push({q,a:ans[i]}); });
+  const p=loadProgress();
+  app.innerHTML=`
+    <h1>测试结果</h1>
+    <div class="card"><div class="stat-grid">
+      <div><div class="num">${rate}%</div><div class="label">正确率</div></div>
+      <div><div class="num">${correctCount}/${total}</div><div class="label">答对</div></div>
+      <div><div class="num">${wrong.length}</div><div class="label">本次错题</div></div>
+    </div><div class="muted" style="margin-top:8px">错题已自动保存至错题本，目前共 ${p.wrongs.length} 条。</div></div>
+    ${wrong.length?`<div class="card"><h2>错题回顾</h2>${wrong.map(({q,a})=>{
+      const sel=a?.selected||[];
+      return `<div class="result-item">
+        <div class="muted">${typeName(q.type)} · ${q.promptLabel}</div>
+        <div class="cn-title">${esc(q.prompt)}</div>
+        <div style="margin-top:6px"><div class="muted">正确答案：</div>
+        <div>${q.correct.map(c=>`<span class="tag ok">${esc(c)}</span>`).join('')}</div>
+        ${sel.length?`<div class="muted" style="margin-top:4px">你的选择：</div><div>${sel.map(s=>`<span class="tag ${q.correct.includes(s)?'ok':'no'}">${esc(s)}</span>`).join('')}</div>`:''}</div>
+      </div>`;
+    }).join('')}</div>`:`<div class="card" style="text-align:center;padding:30px"><div style="font-size:1.4rem">全部答对 🎉</div></div>`}
+    <div class="btn-row">
+      ${wrong.length?`<button class="btn" onclick="retestWrong()">重测本次错题</button>`:''}
+      <button class="btn secondary" onclick="go('wrongbook')">打开错题本（${p.wrongs.length}）</button>
+      <button class="btn secondary" onclick="go('test-config')">重新测试</button>
+      <button class="btn ghost" onclick="go('home')">返回主页</button>
+    </div>`;
+}
+function retestWrong(){
+  const wrong=[];
+  state.testQuestions.forEach((q,i)=>{ if(!state.testAnswers[i]?.isCorrect) wrong.push(q); });
+  if(!wrong.length)return;
+  state.testQuestions=wrong; state.testIndex=0; state.testAnswers=[];
+  state.testRunId=String(Date.now())+'-'+Math.random().toString(36).slice(2); state.testSavedFor=null;
+  go('test-run');
+}
+function renderWrongbook(){
+  const p=loadProgress();
+  const entries=p.wrongs.slice().sort((a,b)=>(b.lastWrong||0)-(a.lastWrong||0));
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('home')">← 返回主页</button>
+    <h1>错题本</h1>
+    <div class="muted" style="margin-bottom:12px">答错或跳过的题目会自动收录；在错题复习中答对后，该题会自动移出错题本。</div>
+    ${entries.length?`
+      <div class="card"><div class="muted">待复习 ${entries.length} 题</div>
+        ${entries.map((w,i)=>`<div class="result-item">
+          <div class="muted">${typeName(w.type)} · ${w.item?.cn?esc(w.item.cn):'词条'} · 错误 ${w.attempts||1} 次</div>
+          <div class="cn-title">${esc(w.prompt)}</div>
+          <div style="margin-top:6px">${(w.correct||[]).map(c=>`<span class="tag ok">${esc(c)}</span>`).join('')}</div>
+        </div>`).join('')}
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="retestWrongbook()">开始错题复习（${entries.length}题）</button>
+        <button class="btn ghost" onclick="clearWrongbook()">清空错题本</button>
+      </div>`:`<div class="card" style="text-align:center;padding:28px"><div style="font-size:1.3rem">错题本空空如也 🎉</div><div class="muted">继续练习，答错的题目会自动收录在这里。</div></div>`}`;
+}
+function retestWrongbook(){
+  const p=loadProgress();
+  if(!p.wrongs.length)return;
+  state.testQuestions=shuffle(p.wrongs.map(w=>({type:w.type,prompt:w.prompt,promptLabel:w.promptLabel,correct:w.correct,options:w.options,item:w.item})));
+  state.testIndex=0;state.testAnswers=[];state.testScope={from:1,to:DATA.days.length};
+  state.testRunId=String(Date.now())+'-'+Math.random().toString(36).slice(2);state.testSavedFor=null;state.testFromWrongbook=true;
+  go('test-run');
+}
+function clearWrongbook(){if(confirm('确定清空全部错题？')){const p=loadProgress();p.wrongs=[];saveProgress(p);renderWrongbook();}}
+function renderFlashConfig(){
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('home')">← 返回主页</button>
+    <h1>闪卡模式</h1>
+    <div class="muted">正面中文，点一下翻面看英文同替。</div>
+    <div class="card"><h2>选择范围</h2>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="startFlash('all')">全部随机</button>
+        ${DATA.days.map(d=>`<button class="btn secondary" onclick="startFlash(${d.day})">第${d.day}天</button>`).join('')}
+      </div>
+    </div>`;
+}
+function startFlash(scope){
+  const pool=scope==='all'?allItems():itemsByDay(scope);
+  if(!pool.length)return;
+  state.flashCards=shuffle(pool); state.flashIndex=0; state.flashFlipped=false;
+  go('flash-run');
+}
+function renderFlashRun(){
+  const card=state.flashCards[state.flashIndex];
+  if(!card){go('flash-config');return;}
+  const total=state.flashCards.length;
+  app.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="btn ghost" onclick="go('flash-config')">← 退出</button>
+      <span class="muted">${state.flashIndex+1} / ${total}</span>
+    </div>
+    <div class="progress-bar"><div style="width:${((state.flashIndex+1)/total)*100}%"></div></div>
+    <div class="flashcard" onclick="flipFlash()">
+      ${!state.flashFlipped
+        ?`<div class="front">${esc(card.cn)}</div><div class="flash-hint">点击翻面</div>`
+        :`<div class="back"><div class="muted" style="text-align:center;margin-bottom:8px">${esc(card.cn)}</div><ul class="en-list">${card.en.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div><div class="flash-hint">点击返回正面</div>`}
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn secondary" onclick="prevFlash()" ${state.flashIndex===0?'disabled':''}>上一张</button>
+      <button class="btn" onclick="nextFlash()">下一张</button>
+      <button class="btn ghost" onclick="shuffleFlash()">随机</button>
+    </div>`;
+}
+function flipFlash(){ state.flashFlipped=!state.flashFlipped; renderFlashRun(); }
+function prevFlash(){ if(state.flashIndex>0){state.flashIndex--;state.flashFlipped=false;renderFlashRun();} }
+function nextFlash(){ if(state.flashIndex+1<state.flashCards.length){state.flashIndex++;state.flashFlipped=false;renderFlashRun();}else{alert('已到最后一张');} }
+function shuffleFlash(){ state.flashCards=shuffle(state.flashCards); state.flashIndex=0; state.flashFlipped=false; renderFlashRun(); }
+
+function renderTopics(){
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('home')">← 返回主页</button>
+    <h1>专题页</h1>
+    <div class="card">
+      <div class="item-link" onclick="go('topic-antonym')"><div class="cn-title">反义专题</div><div class="muted">原义 → 反义表达，可单独测试</div></div>
+      <div class="item-link" onclick="go('topic-pollution')"><div class="cn-title">污染专题</div><div class="muted">污染相关表达汇总</div></div>
+      <div class="item-link" onclick="go('topic-signal')"><div class="cn-title">信号词专题</div><div class="muted">句子中出现没什么用的词</div></div>
+      <div class="item-link" onclick="go('topic-causal')"><div class="cn-title">因果专题</div><div class="muted">因果表达汇总</div></div>
+    </div>`;
+}
+function renderAntonym(){
+  const list=DATA.topics.antonym;
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('topics')">← 返回专题</button>
+    <h1>反义专题</h1>
+    ${list.map(t=>`<div class="card">
+      <div class="cn-title">${esc(t.cn)}</div>
+      <div class="muted" style="margin-top:6px">原义</div>
+      <ul class="en-list">${t.en.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+      <div class="muted" style="margin-top:10px"><span class="tag no">反义</span></div>
+      <ul class="en-list">${t.antonym.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+    </div>`).join('')}
+    <div class="btn-row"><button class="btn" onclick="startAntonymTest()">反义专项测试</button></div>`;
+}
+function startAntonymTest(){
+  const list=DATA.topics.antonym;
+  const qs=[];
+  list.forEach(t=>{
+    const correct=t.antonym;
+    const allAnt=uniq(list.flatMap(x=>x.antonym)).filter(x=>!correct.includes(x));
+    const dis=shuffle(allAnt).slice(0,Math.max(0,5-correct.length));
+    const options=shuffle([...correct,...dis]);
+    qs.push({type:'type1',prompt:t.cn+'（反义）',promptLabel:'中文',correct,options,item:t});
+  });
+  if(!qs.length){alert('暂无可用反义题');return;}
+  state.testQuestions=qs; state.testIndex=0; state.testAnswers=[]; state.testScope={from:0,to:0,antonym:true};
+  go('test-run');
+}
+function renderTopicContent(key){
+  const t=DATA.topics[key];
+  app.innerHTML=`
+    <button class="btn ghost back-btn" onclick="go('topics')">← 返回专题</button>
+    <h1>${esc(t.title)}</h1>
+    <div class="card"><div class="topic-content">${esc(t.content)}</div></div>
+    <div class="muted">该专题为知识汇总，暂不自动出题。</div>`;
+}
+
+render();
+</script>
+</body>
+</html>
